@@ -2,8 +2,8 @@
 // Pruebas: matchSeconds = 60, breakSeconds = 20
 // Real:    matchSeconds = 14 * 60, breakSeconds = 2 * 60
 const TIMER_CONFIG = {
-  matchSeconds: 60,
-  breakSeconds: 20,
+  matchSeconds: 14 * 60, // 840s (14 minutos)
+  breakSeconds: 2 * 60,  // 120s (2 minutos)
 };
 
 let state = loadTournamentState();
@@ -19,6 +19,13 @@ function formatTime(sec) {
   const m = String(Math.floor(sec / 60)).padStart(2, "0");
   const s = String(sec % 60).padStart(2, "0");
   return `${m}:${s}`;
+}
+
+function formatDurationLabel(totalSeconds) {
+  if (totalSeconds >= 60 && totalSeconds % 60 === 0) {
+    return `${totalSeconds / 60} min`;
+  }
+  return formatTime(totalSeconds);
 }
 
 function playBeep() {
@@ -86,8 +93,8 @@ function renderTimer() {
   const isBreak = state.timerPhase === "break";
   const prefix = isFinalActive() ? "Gran Final · " : "";
   document.getElementById("timerPhaseLabel").textContent = isBreak
-    ? `${prefix}Fase: Cambio / Descanso (${TIMER_CONFIG.breakSeconds}s)`
-    : `${prefix}Fase: Partido (${TIMER_CONFIG.matchSeconds}s)`;
+    ? `${prefix}Fase: Cambio / Descanso (${formatDurationLabel(TIMER_CONFIG.breakSeconds)})`
+    : `${prefix}Fase: Partido (${formatDurationLabel(TIMER_CONFIG.matchSeconds)})`;
   document.getElementById("timerDisplay").textContent = formatTime(timerSeconds);
   document.getElementById("timerToggleBtn").textContent = timerInterval ? "Pausar" : "Iniciar";
   document.getElementById("timerSkipBreakBtn").classList.toggle("hidden", !isBreak);
